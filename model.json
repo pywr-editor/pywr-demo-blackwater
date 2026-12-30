@@ -357,10 +357,12 @@
           "name": "Minimum residual flow",
           "comment": "Flow to leave in the river at the gauge"
         },
+
+
         "type": "Constant",
         "value": {
           "type": "Literal",
-          "value": 15
+          "value": 16
         }
       },
       {
