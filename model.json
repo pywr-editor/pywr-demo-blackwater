@@ -238,30 +238,29 @@
           "type": "Literal",
           "value": -100
         }
-      }
-    ],
-    "virtual_nodes": [
+      },
       {
         "meta": {
-          "name": "Total supply",
+          "name": "Drought transfer",
           "position": {
             "schematic": [
-              660,
+              760,
               -150
             ]
           }
         },
-        "type": "Aggregated",
-        "nodes": [
-          {
-            "name": "Blackwater WTW"
-          },
-          {
-            "name": "Stanton WTW"
-          }
-        ]
+        "type": "Link",
+        "max_flow": {
+          "type": "Literal",
+          "value": 5
+        },
+        "cost": {
+          "type": "Literal",
+          "value": 20
+        }
       }
     ],
+    "virtual_nodes": [],
     "edges": [
       {
         "from_node": "Upland catchment",
@@ -314,6 +313,14 @@
       {
         "from_node": "Stanton WTW",
         "to_node": "Northfield"
+      },
+      {
+        "from_node": "Blackwater Reservoir",
+        "to_node": "Drought transfer"
+      },
+      {
+        "from_node": "Drought transfer",
+        "to_node": "Northfield"
       }
     ],
     "parameters": [
@@ -360,7 +367,7 @@
         "type": "Constant",
         "value": {
           "type": "Literal",
-          "value": 15
+          "value": 18
         }
       },
       {
@@ -388,10 +395,10 @@
             0.6,
             0.6,
             0.55,
+            0.55,
             0.5,
+            0.45,
             0.4,
-            0.35,
-            0.3,
             0.35,
             0.4
           ]
