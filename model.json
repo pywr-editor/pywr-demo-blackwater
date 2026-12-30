@@ -1,0 +1,467 @@
+{
+  "metadata": {
+    "title": "Blackwater supply system",
+    "description": "A reservoir and a river intake supply a town. The flows are synthetic and the model is an example for the documentation of the extension.",
+    "minimum_version": "0.1"
+  },
+  "time": {
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "timestep": {
+      "type": "Days",
+      "days": 1
+    }
+  },
+  "scenarios": {
+    "groups": [
+      {
+        "name": "climate",
+        "size": 3,
+        "labels": [
+          "dry",
+          "average",
+          "wet"
+        ]
+      }
+    ]
+  },
+  "network": {
+    "nodes": [
+      {
+        "meta": {
+          "name": "Upland catchment",
+          "position": {
+            "schematic": [
+              60,
+              60
+            ]
+          }
+        },
+        "type": "Catchment",
+        "flow": {
+          "type": "TimeSeries",
+          "name": "Reservoir inflow",
+          "columns": {
+            "type": "Scenario",
+            "name": "climate"
+          }
+        }
+      },
+      {
+        "meta": {
+          "name": "Blackwater Reservoir",
+          "position": {
+            "schematic": [
+              260,
+              60
+            ]
+          }
+        },
+        "type": "Storage",
+        "max_volume": {
+          "type": "Literal",
+          "value": 16000
+        },
+        "initial_volume": {
+          "type": "Proportional",
+          "proportion": 0.9
+        },
+        "cost": {
+          "type": "Literal",
+          "value": -2
+        }
+      },
+      {
+        "meta": {
+          "name": "Compensation release",
+          "position": {
+            "schematic": [
+              460,
+              150
+            ]
+          }
+        },
+        "type": "Link",
+        "max_flow": {
+          "type": "Parameter",
+          "name": "Compensation flow"
+        },
+        "cost": {
+          "type": "Literal",
+          "value": -300
+        }
+      },
+      {
+        "meta": {
+          "name": "Spill",
+          "position": {
+            "schematic": [
+              460,
+              240
+            ]
+          }
+        },
+        "type": "Link",
+        "cost": {
+          "type": "Literal",
+          "value": 50
+        }
+      },
+      {
+        "meta": {
+          "name": "Blackwater WTW",
+          "position": {
+            "schematic": [
+              460,
+              -30
+            ]
+          }
+        },
+        "type": "WaterTreatmentWorks",
+        "max_flow": {
+          "type": "Parameter",
+          "name": "Blackwater WTW capacity"
+        }
+      },
+      {
+        "meta": {
+          "name": "Mill Brook",
+          "position": {
+            "schematic": [
+              60,
+              330
+            ]
+          }
+        },
+        "type": "Catchment",
+        "flow": {
+          "type": "TimeSeries",
+          "name": "Mill Brook flow",
+          "columns": {
+            "type": "Scenario",
+            "name": "climate"
+          }
+        }
+      },
+      {
+        "meta": {
+          "name": "Confluence",
+          "position": {
+            "schematic": [
+              660,
+              330
+            ]
+          }
+        },
+        "type": "River"
+      },
+      {
+        "meta": {
+          "name": "Stanton gauge",
+          "position": {
+            "schematic": [
+              860,
+              330
+            ]
+          }
+        },
+        "type": "RiverGauge",
+        "mrf": {
+          "type": "Parameter",
+          "name": "Minimum residual flow"
+        },
+        "mrf_cost": {
+          "type": "Literal",
+          "value": -500
+        }
+      },
+      {
+        "meta": {
+          "name": "Estuary",
+          "position": {
+            "schematic": [
+              1060,
+              330
+            ]
+          }
+        },
+        "type": "Output"
+      },
+      {
+        "meta": {
+          "name": "Stanton intake",
+          "position": {
+            "schematic": [
+              860,
+              180
+            ]
+          }
+        },
+        "type": "Link",
+        "max_flow": {
+          "type": "Parameter",
+          "name": "Abstraction licence"
+        }
+      },
+      {
+        "meta": {
+          "name": "Stanton WTW",
+          "position": {
+            "schematic": [
+              860,
+              60
+            ]
+          }
+        },
+        "type": "WaterTreatmentWorks",
+        "max_flow": {
+          "type": "Literal",
+          "value": 45
+        }
+      },
+      {
+        "meta": {
+          "name": "Northfield",
+          "position": {
+            "schematic": [
+              1060,
+              -30
+            ]
+          }
+        },
+        "type": "Output",
+        "max_flow": {
+          "type": "Parameter",
+          "name": "Northfield demand"
+        },
+        "cost": {
+          "type": "Literal",
+          "value": -100
+        }
+      }
+    ],
+    "virtual_nodes": [
+      {
+        "meta": {
+          "name": "Total supply",
+          "position": {
+            "schematic": [
+              660,
+              -150
+            ]
+          }
+        },
+        "type": "Aggregated",
+        "nodes": [
+          {
+            "name": "Blackwater WTW"
+          },
+          {
+            "name": "Stanton WTW"
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from_node": "Upland catchment",
+        "to_node": "Blackwater Reservoir"
+      },
+      {
+        "from_node": "Blackwater Reservoir",
+        "to_node": "Compensation release"
+      },
+      {
+        "from_node": "Blackwater Reservoir",
+        "to_node": "Spill"
+      },
+      {
+        "from_node": "Blackwater Reservoir",
+        "to_node": "Blackwater WTW"
+      },
+      {
+        "from_node": "Compensation release",
+        "to_node": "Confluence"
+      },
+      {
+        "from_node": "Spill",
+        "to_node": "Confluence"
+      },
+      {
+        "from_node": "Mill Brook",
+        "to_node": "Confluence"
+      },
+      {
+        "from_node": "Confluence",
+        "to_node": "Stanton gauge"
+      },
+      {
+        "from_node": "Stanton gauge",
+        "to_node": "Estuary"
+      },
+      {
+        "from_node": "Confluence",
+        "to_node": "Stanton intake"
+      },
+      {
+        "from_node": "Stanton intake",
+        "to_node": "Stanton WTW"
+      },
+      {
+        "from_node": "Blackwater WTW",
+        "to_node": "Northfield"
+      },
+      {
+        "from_node": "Stanton WTW",
+        "to_node": "Northfield"
+      }
+    ],
+    "parameters": [
+      {
+        "meta": {
+          "name": "Northfield demand",
+          "comment": "Daily demand of the town, higher in summer"
+        },
+        "type": "MonthlyProfile",
+        "values": {
+          "type": "Literal",
+          "values": [
+            72,
+            72,
+            74,
+            78,
+            84,
+            92,
+            98,
+            96,
+            86,
+            78,
+            74,
+            72
+          ]
+        }
+      },
+      {
+        "meta": {
+          "name": "Abstraction licence",
+          "comment": "Daily limit of the river intake"
+        },
+        "type": "Constant",
+        "value": {
+          "type": "Literal",
+          "value": 40
+        }
+      },
+      {
+        "meta": {
+          "name": "Minimum residual flow",
+          "comment": "Flow to leave in the river at the gauge"
+        },
+        "type": "Constant",
+        "value": {
+          "type": "Literal",
+          "value": 15
+        }
+      },
+      {
+        "meta": {
+          "name": "Compensation flow"
+        },
+        "type": "Constant",
+        "value": {
+          "type": "Literal",
+          "value": 8
+        }
+      },
+      {
+        "meta": {
+          "name": "Drought curve",
+          "comment": "Share of the reservoir volume below which the output of the works is reduced"
+        },
+        "type": "MonthlyProfile",
+        "values": {
+          "type": "Literal",
+          "values": [
+            0.45,
+            0.5,
+            0.55,
+            0.6,
+            0.6,
+            0.55,
+            0.5,
+            0.4,
+            0.35,
+            0.3,
+            0.35,
+            0.4
+          ]
+        }
+      },
+      {
+        "meta": {
+          "name": "Blackwater WTW capacity",
+          "comment": "Output of the works, reduced when the reservoir is below the drought curve"
+        },
+        "type": "ControlCurve", "phase": "Before",
+        "storage_metric": {
+          "type": "Node",
+          "name": "Blackwater Reservoir",
+          "attribute": "ProportionalVolume"
+        },
+        "control_curves": [
+          {
+            "type": "Parameter",
+            "name": "Drought curve"
+          }
+        ],
+        "values": [
+          {
+            "type": "Literal",
+            "value": 90
+          },
+          {
+            "type": "Literal",
+            "value": 62
+          }
+        ]
+      }
+    ],
+    "time_series": [
+      {
+        "meta": {
+          "name": "Reservoir inflow"
+        },
+        "type": "Polars",
+        "time_col": "date",
+        "path": "reservoir-inflow.csv"
+      },
+      {
+        "meta": {
+          "name": "Mill Brook flow"
+        },
+        "type": "Polars",
+        "time_col": "date",
+        "path": "mill-brook-flow.csv"
+      }
+    ],
+    "metric_sets": [
+      {
+        "meta": { "name": "all" },
+        "filters": {
+          "all_nodes": true,
+          "all_virtual_nodes": true,
+          "all_parameters": true,
+          "all_edges": true
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "meta": { "name": "results" },
+        "type": "HDF5",
+        "filename": "results.h5",
+        "metric_set": "all"
+      }
+    ]
+  }
+}

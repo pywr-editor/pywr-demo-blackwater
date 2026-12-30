@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "Blackwater supply system",
+  "panels": [
+    {
+      "title": "Reservoir storage and drought curve",
+      "series": [
+        {
+          "type": "Node",
+          "name": "Blackwater Reservoir",
+          "attribute": "ProportionalVolume"
+        },
+        {
+          "type": "Parameter",
+          "name": "Drought curve",
+          "style": "dashed"
+        }
+      ]
+    },
+    {
+      "title": "Supply to Northfield",
+      "series": [
+        { "type": "Parameter", "name": "Northfield demand", "style": "dotted" },
+        { "type": "Node", "name": "Northfield" },
+        { "type": "Node", "name": "Blackwater WTW" },
+        { "type": "Node", "name": "Stanton WTW" }
+      ]
+    },
+    {
+      "title": "River at Stanton",
+      "series": [
+        { "type": "Node", "name": "Stanton gauge" },
+        {
+          "type": "Parameter",
+          "name": "Minimum residual flow",
+          "style": "dashed"
+        },
+        { "type": "Node", "name": "Stanton intake" }
+      ]
+    }
+  ]
+}
